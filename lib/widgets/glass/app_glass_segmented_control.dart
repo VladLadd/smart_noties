@@ -57,17 +57,19 @@ class _SegmentsState<T> extends State<AppGlassSegmentedControl<T>>
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    const tabRadius = BorderRadius.all(Radius.circular(24));
     final content = TabBar(
       controller: _controller,
       isScrollable: true,
       tabAlignment: TabAlignment.start,
       dividerColor: Colors.transparent,
       indicatorSize: TabBarIndicatorSize.tab,
+      splashBorderRadius: tabRadius,
       labelColor: scheme.onSecondaryContainer,
       unselectedLabelColor: scheme.onSurfaceVariant,
       labelPadding: const EdgeInsets.symmetric(horizontal: 16),
       indicator: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: tabRadius,
           color: scheme.secondaryContainer,
           border: Border.all(color: scheme.secondary.withValues(alpha: .32))),
       onTap: (index) => widget.onChanged(widget.options.keys.elementAt(index)),

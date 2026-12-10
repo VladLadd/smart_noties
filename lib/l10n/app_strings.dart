@@ -15,7 +15,7 @@ enum AppLanguage {
 class AppStrings {
   String get appearanceTitle => _ru ? 'Оформление' : 'Appearance';
   String get appearanceHint =>
-      _ru ? 'Тема, стекло и предпросмотр' : 'Theme, glass and preview';
+      _ru ? 'Тема и эффекты стекла' : 'Theme and glass effects';
   String get appearanceThemeTitle => _ru ? 'Тема' : 'Theme';
   String get appearanceEffectsTitle => _ru ? 'Эффекты' : 'Effects';
   String get appearanceThemeSystem => _ru ? 'Автоматически' : 'Automatic';
@@ -42,11 +42,6 @@ class AppStrings {
   String get appearanceSaveFailed => _ru
       ? 'Оформление изменено, но сохранить настройку не удалось.'
       : 'Appearance changed, but the preference could not be saved.';
-  String get appearancePreview => _ru ? 'Предпросмотр' : 'Preview';
-  String get appearanceSample => _ru ? 'Идеи для путешествия' : 'Travel ideas';
-  String get appearanceSampleBody => _ru
-      ? 'Всё важное — в одной заметке.'
-      : 'Everything that matters, in one note.';
   String get appearanceContrastHint => _ru
       ? 'Включён высокий контраст: используются плотные поверхности.'
       : 'High contrast is enabled: solid surfaces are used.';
