@@ -663,7 +663,10 @@ class _NoteViewScreenState extends State<NoteViewScreen> {
               Text(
                 strings.enterPasswordToReadNote,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey[700]),
+                style: TextStyle(
+                    color: (Theme.of(context).brightness == Brightness.dark
+                        ? Theme.of(context).colorScheme.onSurfaceVariant
+                        : Colors.grey[700])),
               ),
               const SizedBox(height: 24),
               ElevatedButton.icon(

@@ -5,6 +5,7 @@ import '../providers/auth_provider.dart';
 import '../providers/locale_provider.dart';
 import '../providers/notes_provider.dart';
 import 'faq_screen.dart';
+import 'appearance_screen.dart';
 import 'feedback_screen.dart';
 
 class GuestProfileScreen extends StatelessWidget {
@@ -50,6 +51,8 @@ class GuestProfileScreen extends StatelessWidget {
                 MaterialPageRoute<void>(builder: (_) => const FaqScreen()))),
         const SizedBox(height: 12),
         const FeedbackEntryTile(),
+        const SizedBox(height: 12),
+        const AppearanceEntryTile(),
         const SizedBox(height: 24),
         FilledButton(
             onPressed: () async {

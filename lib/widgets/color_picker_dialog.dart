@@ -82,9 +82,11 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
   Widget build(BuildContext context) {
     const double width = 260;
     final strings = context.strings;
+    final scheme = Theme.of(context).colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
 
     return AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: dark ? scheme.surfaceContainerHigh : Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text(strings.chooseColor),
       content: SizedBox(
@@ -116,7 +118,10 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
                   decoration: BoxDecoration(
                     color: _color,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey.shade300),
+                    border: Border.all(
+                        color: dark
+                            ? scheme.outlineVariant
+                            : Colors.grey.shade300),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -143,12 +148,16 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
                           horizontal: 12, vertical: 10),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: Colors.grey.shade300),
+                        borderSide: BorderSide(
+                            color: dark
+                                ? scheme.outlineVariant
+                                : Colors.grey.shade300),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide:
-                            const BorderSide(color: Colors.black, width: 1.5),
+                        borderSide: BorderSide(
+                            color: dark ? scheme.primary : Colors.black,
+                            width: 1.5),
                       ),
                     ),
                   ),

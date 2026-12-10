@@ -153,6 +153,8 @@ class _VoiceMessagePlayerState extends State<VoiceMessagePlayer> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
     final total = _duration.inMilliseconds;
     final fraction =
         total == 0 ? 0.0 : (_position.inMilliseconds / total).clamp(0.0, 1.0);
@@ -161,9 +163,10 @@ class _VoiceMessagePlayerState extends State<VoiceMessagePlayer> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.only(left: 4, right: 4),
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
+        color: dark ? scheme.surfaceContainerHighest : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(
+            color: dark ? scheme.outlineVariant : Colors.grey.shade300),
       ),
       child: Row(
         children: [
@@ -191,8 +194,10 @@ class _VoiceMessagePlayerState extends State<VoiceMessagePlayer> {
                         child: Slider(
                           value: fraction,
                           onChanged: total == 0 ? null : _seek,
-                          activeColor: Colors.black,
-                          inactiveColor: Colors.grey.shade400,
+                          activeColor: dark ? scheme.primary : Colors.black,
+                          inactiveColor: dark
+                              ? scheme.outlineVariant
+                              : Colors.grey.shade400,
                         ),
                       ),
                       Padding(
@@ -201,11 +206,17 @@ class _VoiceMessagePlayerState extends State<VoiceMessagePlayer> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(_fmt(_position),
-                                style: const TextStyle(
-                                    fontSize: 12, color: Colors.grey)),
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    color: dark
+                                        ? scheme.onSurfaceVariant
+                                        : Colors.grey)),
                             Text(_fmt(_duration),
-                                style: const TextStyle(
-                                    fontSize: 12, color: Colors.grey)),
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    color: dark
+                                        ? scheme.onSurfaceVariant
+                                        : Colors.grey)),
                           ],
                         ),
                       ),
@@ -238,7 +249,9 @@ class _VoiceMessagePlayerState extends State<VoiceMessagePlayer> {
     return IconButton(
       onPressed: _ready ? _toggle : null,
       iconSize: 40,
-      color: Colors.black,
+      color: Theme.of(context).brightness == Brightness.dark
+          ? Theme.of(context).colorScheme.primary
+          : Colors.black,
       icon: Icon(
         _player.isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill,
       ),

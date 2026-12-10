@@ -771,7 +771,10 @@ class _NoteEditScreenState extends State<NoteEditScreen>
               Text(
                 strings.enterPasswordToReadAndEditNote,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey[700]),
+                style: TextStyle(
+                    color: (Theme.of(context).brightness == Brightness.dark
+                        ? Theme.of(context).colorScheme.onSurfaceVariant
+                        : Colors.grey[700])),
               ),
               const SizedBox(height: 24),
               ElevatedButton.icon(
@@ -823,7 +826,11 @@ class _NoteEditScreenState extends State<NoteEditScreen>
                 IconButton(
                   icon: Icon(
                     Icons.visibility_off,
-                    color: _isHidden ? Colors.black87 : Colors.grey[600],
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? (_isHidden
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.onSurfaceVariant)
+                        : (_isHidden ? Colors.black87 : Colors.grey[600]),
                   ),
                   tooltip: _isHidden
                       ? strings.removeNfcHiding
@@ -1482,7 +1489,7 @@ class _NoteEditScreenState extends State<NoteEditScreen>
                 _isRecording ? Icons.stop : Icons.mic,
                 delay: 0,
                 onTap: _toggleRecording,
-                background: _isRecording ? Colors.red : Colors.black,
+                background: _isRecording ? Colors.red : null,
               ),
               const SizedBox(width: 12),
               Tooltip(
@@ -1542,9 +1549,7 @@ class _NoteEditScreenState extends State<NoteEditScreen>
   }
 
   Widget _animatedIcon(IconData icon,
-      {required int delay,
-      VoidCallback? onTap,
-      Color background = Colors.black}) {
+      {required int delay, VoidCallback? onTap, Color? background}) {
     return FadeTransition(
       opacity: CurvedAnimation(
         parent: _animController,
@@ -1555,10 +1560,17 @@ class _NoteEditScreenState extends State<NoteEditScreen>
         child: Container(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: background,
+            color: background ??
+                (Theme.of(context).brightness == Brightness.dark
+                    ? Theme.of(context).colorScheme.secondaryContainer
+                    : Colors.black),
           ),
           padding: const EdgeInsets.all(12),
-          child: Icon(icon, color: Colors.white),
+          child: Icon(icon,
+              color: background == null &&
+                      Theme.of(context).brightness == Brightness.dark
+                  ? Theme.of(context).colorScheme.onSecondaryContainer
+                  : Colors.white),
         ),
       ),
     );
@@ -2078,7 +2090,11 @@ class _VideoPreviewPanel extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '${preview.provider} · ${preview.mode}',
-                  style: TextStyle(color: Colors.grey[700], fontSize: 12),
+                  style: TextStyle(
+                      color: (Theme.of(context).brightness == Brightness.dark
+                          ? Theme.of(context).colorScheme.onSurfaceVariant
+                          : Colors.grey[700]),
+                      fontSize: 12),
                 ),
                 if (preview.reason.isNotEmpty) ...[
                   const SizedBox(height: 4),
@@ -2086,7 +2102,11 @@ class _VideoPreviewPanel extends StatelessWidget {
                     preview.reason,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.grey[700], fontSize: 12),
+                    style: TextStyle(
+                        color: (Theme.of(context).brightness == Brightness.dark
+                            ? Theme.of(context).colorScheme.onSurfaceVariant
+                            : Colors.grey[700]),
+                        fontSize: 12),
                   ),
                 ],
               ],

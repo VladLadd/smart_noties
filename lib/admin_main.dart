@@ -412,7 +412,11 @@ class _UserBadge extends StatelessWidget {
                 ),
                 Text(
                   user.role,
-                  style: TextStyle(color: Colors.grey[700], fontSize: 12),
+                  style: TextStyle(
+                      color: (Theme.of(context).brightness == Brightness.dark
+                          ? Theme.of(context).colorScheme.onSurfaceVariant
+                          : Colors.grey[700]),
+                      fontSize: 12),
                 ),
               ],
             ),
@@ -1492,7 +1496,12 @@ class _TokenRequestsTable extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: Colors.grey[700],
+                                color: (Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant
+                                    : Colors.grey[700]),
                                 fontSize: 12,
                               ),
                             ),

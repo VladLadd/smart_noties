@@ -1,4 +1,8 @@
 import 'dart:async';
+import '../widgets/glass/app_glass_surface.dart';
+import '../widgets/glass/app_glass_button.dart';
+import '../widgets/glass/app_glass_toolbar.dart';
+import '../widgets/glass/app_glass_segmented_control.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -63,21 +67,22 @@ class _NotesGridScreenState extends State<NotesGridScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Column(
-              children: [
-                _buildFilters(),
-                Expanded(child: _buildNotes()),
-                _buildBottomBar(),
-              ],
-            ),
-            _buildFabMenu(),
-          ],
-        ),
-      ),
+      body: Stack(children: [
+        const Positioned.fill(child: AppGlassBackdrop()),
+        SafeArea(
+            child: Column(children: [
+          _buildFilters(),
+          Expanded(
+              child: Stack(children: [
+            Positioned.fill(child: _buildNotes()),
+            if (!keyboard)
+              Positioned(
+                  bottom: 12, left: 12, right: 12, child: _buildBottomBar()),
+          ])),
+        ])),
+      ]),
     );
   }
 
@@ -86,48 +91,58 @@ class _NotesGridScreenState extends State<NotesGridScreen> {
     final locale = MaterialLocalizations.of(context);
     return Padding(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-                controller: _searchController,
-                decoration: InputDecoration(
-                    hintText: strings.searchNotesHint,
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: _searchController.text.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: strings.clearSearch,
-                            icon: const Icon(Icons.close),
-                            onPressed: () =>
-                                setState(() => _searchController.clear()))),
-                onChanged: (_) => setState(() {})),
-            const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 4, children: [
-              for (final section in NoteSection.values)
-                ChoiceChip(
-                    label: Text(switch (section) {
-                      NoteSection.all => strings.allNotes,
-                      NoteSection.incoming => strings.incomingNotes,
-                      NoteSection.created => strings.createdNotes,
-                      NoteSection.wishlists => strings.wishlists,
-                      NoteSection.archived => strings.archive
-                    }),
-                    selected: _section == section,
-                    onSelected: (_) => setState(() => _section = section)),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          AppGlassSurface(
+              padding: const EdgeInsets.all(6),
+              child: Column(children: [
+                TextField(
+                    controller: _searchController,
+                    decoration: InputDecoration(
+                        filled: false,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        hintText: strings.searchNotesHint,
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: _searchController.text.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: strings.clearSearch,
+                                icon: const Icon(Icons.close),
+                                onPressed: () =>
+                                    setState(() => _searchController.clear()))),
+                    onChanged: (_) => setState(() {})),
+                const SizedBox(height: 6),
+                AppGlassSegmentedControl<NoteSection>(
+                    surface: false,
+                    value: _section,
+                    options: {
+                      for (final section in NoteSection.values)
+                        section: switch (section) {
+                          NoteSection.all => strings.allNotes,
+                          NoteSection.incoming => strings.incomingNotes,
+                          NoteSection.created => strings.createdNotes,
+                          NoteSection.wishlists => strings.wishlists,
+                          NoteSection.archived => strings.archive
+                        }
+                    },
+                    onChanged: (section) => setState(() => _section = section)),
+              ])),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 4, children: [
+            ActionChip(
+                avatar: const Icon(Icons.date_range, size: 18),
+                label: Text(_dateRange == null
+                    ? strings.filterByDate
+                    : '${locale.formatShortDate(_dateRange!.start)} – ${locale.formatShortDate(_dateRange!.end)}'),
+                onPressed: _chooseDateFilter),
+            if (_dateRange != null)
               ActionChip(
-                  avatar: const Icon(Icons.date_range, size: 18),
-                  label: Text(_dateRange == null
-                      ? strings.filterByDate
-                      : '${locale.formatShortDate(_dateRange!.start)} – ${locale.formatShortDate(_dateRange!.end)}'),
-                  onPressed: _chooseDateFilter),
-              if (_dateRange != null)
-                ActionChip(
-                    label: Text(strings.resetDateFilter),
-                    onPressed: () => setState(() => _dateRange = null)),
-            ]),
-          ],
-        ));
+                  label: Text(strings.resetDateFilter),
+                  onPressed: () => setState(() => _dateRange = null)),
+          ]),
+        ]));
   }
 
   Future<void> _chooseDateFilter() async {
@@ -205,7 +220,7 @@ class _NotesGridScreenState extends State<NotesGridScreen> {
     if (!_showGrid) {
       return ListView.separated(
         itemCount: notes.length,
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 88),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 112),
         separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (context, index) {
           final note = notes[index];
@@ -225,9 +240,10 @@ class _NotesGridScreenState extends State<NotesGridScreen> {
   Widget _buildEmptyState() {
     final scheme = Theme.of(context).colorScheme;
     final strings = context.strings;
-    return Container(
+    return SingleChildScrollView(
+        child: Container(
       width: double.infinity,
-      padding: const EdgeInsets.only(top: 80, left: 24, right: 24),
+      padding: const EdgeInsets.only(top: 80, left: 24, right: 24, bottom: 112),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -250,7 +266,7 @@ class _NotesGridScreenState extends State<NotesGridScreen> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildMasonryGrid(List<Note> notes) {
@@ -260,7 +276,7 @@ class _NotesGridScreenState extends State<NotesGridScreen> {
         final columnWidth = (constraints.maxWidth - spacing * 3) / 2;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(spacing, spacing, spacing, 88),
+          padding: const EdgeInsets.fromLTRB(spacing, spacing, spacing, 112),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -498,179 +514,113 @@ class _NotesGridScreenState extends State<NotesGridScreen> {
     );
   }
 
+  Color _noteForeground(Note note, {bool image = false}) {
+    if (image) return Colors.white;
+    final background = Color.alphaBlend(note.color.withValues(alpha: .85),
+        Theme.of(context).scaffoldBackgroundColor);
+    return background.computeLuminance() > .179 ? Colors.black : Colors.white;
+  }
+
   Widget _buildNoteTile(Note note) {
     final imageProvider = _noteImageProvider(note);
     final strings = context.strings;
+    final foreground = _noteForeground(note, image: imageProvider != null);
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: note.color.withValues(alpha: 0.85),
-        image: imageProvider != null
-            ? DecorationImage(image: imageProvider, fit: BoxFit.cover)
-            : null,
-      ),
-      padding: const EdgeInsets.all(8),
-      child: Stack(
-        children: [
-          if (note.hasProtection)
-            Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.lock, size: 32),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: 108,
-                      child: Text(
-                        strings.protectedNoteMultiline,
-                        textAlign: TextAlign.center,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          if (note.hasProtection)
-            Positioned(
-              top: 0,
-              right: note.isPending ? 24 : 0,
-              child: Tooltip(
-                message: strings.protectedNote,
-                child: const Icon(Icons.lock, size: 18),
-              ),
-            ),
-          if (!note.hasProtection && note.title.isNotEmpty)
-            Positioned.fill(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  right: note.isPending ? 22 : 0,
-                  bottom: note.isVoice || note.isVideo ? 22 : 0,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      note.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Georgia',
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Expanded(
-                      child: Text(
-                        _notePreview(note),
-                        maxLines: 5,
-                        overflow: TextOverflow.ellipsis,
-                        style:
-                            const TextStyle(fontSize: 14, color: Colors.grey),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          if (note.isPending)
-            Positioned(
-              top: 0,
-              right: 0,
-              child: Tooltip(
-                message: strings.notUploaded,
-                child: const Icon(
-                  Icons.cloud_off,
-                  size: 18,
-                  color: Colors.orange,
-                ),
-              ),
-            ),
-          if (!note.hasProtection &&
-              (note.isVoice || note.isVideo || note.isWishlist))
-            Positioned(
-              bottom: 0,
-              right: 0,
-              child: _MediaBadges(note: note, compact: true),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNoteRow(Note note) {
-    final imageProvider = _noteImageProvider(note);
-    final strings = context.strings;
-    final title = note.hasProtection
-        ? strings.protectedNote
-        : (note.title.isNotEmpty ? note.title : strings.noTitle);
-    final body =
-        note.hasProtection ? strings.enterPasswordToView : _notePreview(note);
-
-    return Container(
-      height: 92,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: note.color.withValues(alpha: 0.85),
-      ),
-      padding: const EdgeInsets.all(10),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+    return DefaultTextStyle.merge(
+        style: TextStyle(color: foreground),
+        child: IconTheme.merge(
+            data: IconThemeData(color: foreground),
             child: Container(
-              width: 72,
-              height: 72,
-              color: Colors.black.withValues(alpha: 0.08),
-              child: imageProvider != null
-                  ? Image(image: imageProvider, fit: BoxFit.cover)
-                  : Icon(
-                      note.hasProtection
-                          ? Icons.lock_outline
-                          : Icons.sticky_note_2_outlined,
-                      size: 28,
-                    ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: 'Georgia',
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: note.color.withValues(alpha: 0.85),
+                image: imageProvider != null
+                    ? DecorationImage(
+                        image: imageProvider,
+                        fit: BoxFit.cover,
+                        colorFilter: ColorFilter.mode(
+                            Colors.black.withValues(alpha: .62),
+                            BlendMode.darken))
+                    : null,
+              ),
+              padding: const EdgeInsets.all(8),
+              child: Stack(
+                children: [
+                  if (note.hasProtection)
+                    Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.lock, size: 32),
+                            const SizedBox(height: 8),
+                            SizedBox(
+                              width: 108,
+                              child: Text(
+                                strings.protectedNoteMultiline,
+                                textAlign: TextAlign.center,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    if (note.hasProtection) ...[
-                      const SizedBox(width: 8),
-                      Tooltip(
+                  if (note.hasProtection)
+                    Positioned(
+                      top: 0,
+                      right: note.isPending ? 24 : 0,
+                      child: Tooltip(
                         message: strings.protectedNote,
                         child: const Icon(Icons.lock, size: 18),
                       ),
-                    ],
-                    if (note.isPending) ...[
-                      const SizedBox(width: 8),
-                      Tooltip(
+                    ),
+                  if (!note.hasProtection && note.title.isNotEmpty)
+                    Positioned.fill(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          right: note.isPending ? 22 : 0,
+                          bottom: note.isVoice || note.isVideo ? 22 : 0,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              note.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'Georgia',
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Expanded(
+                              child: Text(
+                                _notePreview(note),
+                                maxLines: 5,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 14,
+                                    color: foreground.withValues(alpha: .87)),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  if (note.isPending)
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: Tooltip(
                         message: strings.notUploaded,
                         child: const Icon(
                           Icons.cloud_off,
@@ -678,30 +628,119 @@ class _NotesGridScreenState extends State<NotesGridScreen> {
                           color: Colors.orange,
                         ),
                       ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  body.isNotEmpty ? body : strings.noText,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.black.withValues(alpha: 0.62),
+                    ),
+                  if (!note.hasProtection &&
+                      (note.isVoice || note.isVideo || note.isWishlist))
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: _MediaBadges(note: note, compact: true),
+                    ),
+                ],
+              ),
+            )));
+  }
+
+  Widget _buildNoteRow(Note note) {
+    final imageProvider = _noteImageProvider(note);
+    final strings = context.strings;
+    final foreground = _noteForeground(note);
+    final title = note.hasProtection
+        ? strings.protectedNote
+        : (note.title.isNotEmpty ? note.title : strings.noTitle);
+    final body =
+        note.hasProtection ? strings.enterPasswordToView : _notePreview(note);
+
+    return DefaultTextStyle.merge(
+        style: TextStyle(color: foreground),
+        child: IconTheme.merge(
+            data: IconThemeData(color: foreground),
+            child: Container(
+              height: 92,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: note.color.withValues(alpha: 0.85),
+              ),
+              padding: const EdgeInsets.all(10),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      width: 72,
+                      height: 72,
+                      color: Colors.black.withValues(alpha: 0.08),
+                      child: imageProvider != null
+                          ? Image(image: imageProvider, fit: BoxFit.cover)
+                          : Icon(
+                              note.hasProtection
+                                  ? Icons.lock_outline
+                                  : Icons.sticky_note_2_outlined,
+                              size: 28,
+                            ),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          if (!note.hasProtection &&
-              (note.isVoice || note.isVideo || note.isWishlist)) ...[
-            const SizedBox(width: 8),
-            _MediaBadges(note: note),
-          ],
-        ],
-      ),
-    );
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  fontFamily: 'Georgia',
+                                ),
+                              ),
+                            ),
+                            if (note.hasProtection) ...[
+                              const SizedBox(width: 8),
+                              Tooltip(
+                                message: strings.protectedNote,
+                                child: const Icon(Icons.lock, size: 18),
+                              ),
+                            ],
+                            if (note.isPending) ...[
+                              const SizedBox(width: 8),
+                              Tooltip(
+                                message: strings.notUploaded,
+                                child: const Icon(
+                                  Icons.cloud_off,
+                                  size: 18,
+                                  color: Colors.orange,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          body.isNotEmpty ? body : strings.noText,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: foreground.withValues(alpha: .87),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (!note.hasProtection &&
+                      (note.isVoice || note.isVideo || note.isWishlist)) ...[
+                    const SizedBox(width: 8),
+                    _MediaBadges(note: note),
+                  ],
+                ],
+              ),
+            )));
   }
 
   ImageProvider? _noteImageProvider(Note note) {
@@ -738,35 +777,32 @@ class _NotesGridScreenState extends State<NotesGridScreen> {
 
   Widget _buildBottomBar() {
     final notesProvider = context.watch<NotesProvider>();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12, top: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _BottomNavButton(
-            label: context.strings.profile.toUpperCase(),
-            icon: Icons.person,
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ProfileScreen()),
-            ),
-          ),
-          if (!context.watch<AuthProvider>().isGuest)
-            _HiddenNotesButton(
-              active: notesProvider.isHiddenNotesVisible,
-              loading: _readingNfc || notesProvider.unlockingHiddenNotes,
-              remaining: notesProvider.hiddenSessionRemaining,
-              onPressed: _toggleHiddenNotes,
-            ),
-          IconButton(
-            tooltip:
-                _showGrid ? context.strings.showList : context.strings.showGrid,
-            icon: Icon(_showGrid ? Icons.view_list : Icons.grid_view),
-            onPressed: () => setState(() => _showGrid = !_showGrid),
-          ),
-        ],
-      ),
-    );
+    final strings = context.strings;
+    return AppGlassToolbar(children: [
+      AppGlassButton(
+          tooltip: strings.profile,
+          onPressed: () => Navigator.push(context,
+              MaterialPageRoute(builder: (_) => const ProfileScreen())),
+          child: MediaQuery.sizeOf(context).width >= 420 &&
+                  MediaQuery.textScalerOf(context).scale(14) <= 18
+              ? Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.person),
+                  const SizedBox(width: 8),
+                  Text(strings.profile)
+                ])
+              : const Icon(Icons.person)),
+      if (!context.watch<AuthProvider>().isGuest)
+        _HiddenNotesButton(
+            active: notesProvider.isHiddenNotesVisible,
+            loading: _readingNfc || notesProvider.unlockingHiddenNotes,
+            remaining: notesProvider.hiddenSessionRemaining,
+            onPressed: _toggleHiddenNotes),
+      AppGlassButton(
+          tooltip: _showGrid ? strings.showList : strings.showGrid,
+          onPressed: () => setState(() => _showGrid = !_showGrid),
+          child: Icon(_showGrid ? Icons.view_list : Icons.grid_view)),
+      _buildFabMenu(),
+    ]);
   }
 
   Future<void> _toggleHiddenNotes() async {
@@ -845,7 +881,8 @@ class _NotesGridScreenState extends State<NotesGridScreen> {
     final s = context.readStrings;
     final wishlist = await showModalBottomSheet<String>(
         context: context,
-        builder: (ctx) => SafeArea(
+        backgroundColor: Colors.transparent,
+        builder: (ctx) => AppGlassSheet(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
               ListTile(
                   leading: const Icon(Icons.note_add_outlined),
@@ -871,16 +908,11 @@ class _NotesGridScreenState extends State<NotesGridScreen> {
                     : const NoteEditScreen()));
   }
 
-  Widget _buildFabMenu() {
-    return Positioned(
-      bottom: 60,
-      right: 24,
-      child: FloatingActionButton(
-        onPressed: _createNote,
-        child: const Icon(Icons.add, size: 32),
-      ),
-    );
-  }
+  Widget _buildFabMenu() => AppGlassButton(
+      prominent: true,
+      tooltip: context.strings.ordinaryNote,
+      onPressed: _createNote,
+      child: const Icon(Icons.add, size: 28));
 }
 
 class _MediaBadges extends StatelessWidget {
@@ -906,7 +938,9 @@ class _MediaBadges extends StatelessWidget {
           (icon) => Icon(
             icon,
             size: compact ? 14 : 20,
-            color: compact ? Colors.white : Colors.black87,
+            color: compact
+                ? Colors.white
+                : DefaultTextStyle.of(context).style.color,
           ),
         )
         .toList();
@@ -934,27 +968,6 @@ class _MediaBadges extends StatelessWidget {
   }
 }
 
-class _BottomNavButton extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final VoidCallback? onPressed;
-
-  const _BottomNavButton({
-    required this.label,
-    required this.icon,
-    this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      onPressed: onPressed ?? () {},
-      icon: Icon(icon),
-      label: Text(label),
-    );
-  }
-}
-
 class _HiddenNotesButton extends StatelessWidget {
   final bool active;
   final bool loading;
@@ -973,10 +986,10 @@ class _HiddenNotesButton extends StatelessWidget {
     final tooltip = active
         ? context.strings.hideHiddenWithRemaining(_formatRemaining(remaining))
         : context.strings.showHiddenByNfc;
-    return IconButton(
+    return AppGlassButton(
       tooltip: tooltip,
       onPressed: loading ? null : onPressed,
-      icon: loading
+      child: loading
           ? const SizedBox(
               width: 22,
               height: 22,

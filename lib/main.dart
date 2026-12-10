@@ -13,6 +13,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'providers/locale_provider.dart';
+import 'providers/appearance_provider.dart';
 import 'providers/notes_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/incoming_share_provider.dart';
@@ -39,13 +40,15 @@ class SmartNotesApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => LocaleProvider()),
+        ChangeNotifierProvider(
+            create: (_) => AppearanceProvider(), lazy: false),
         ChangeNotifierProvider(create: (_) => AuthProvider(), lazy: false),
         ChangeNotifierProvider(create: (_) => NotesProvider(), lazy: false),
         ChangeNotifierProvider(
             create: (_) => IncomingShareProvider(), lazy: false),
       ],
-      child: Consumer<LocaleProvider>(
-        builder: (context, localeProvider, _) {
+      child: Consumer2<LocaleProvider, AppearanceProvider>(
+        builder: (context, localeProvider, appearance, _) {
           return MaterialApp(
             title: 'Smart Notes',
             debugShowCheckedModeBanner: false,
@@ -61,10 +64,22 @@ class SmartNotesApp extends StatelessWidget {
             ],
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
-            themeMode: ThemeMode.system,
-            builder: (context, child) => WebMaxWidth(
-              child: child ?? const SizedBox.shrink(),
-            ),
+            themeMode: appearance.themeMode,
+            builder: (context, child) {
+              final dark = Theme.of(context).brightness == Brightness.dark;
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                value: (dark
+                        ? SystemUiOverlayStyle.light
+                        : SystemUiOverlayStyle.dark)
+                    .copyWith(
+                  statusBarColor: Colors.transparent,
+                  systemNavigationBarColor: Colors.transparent,
+                  systemNavigationBarIconBrightness:
+                      dark ? Brightness.light : Brightness.dark,
+                ),
+                child: WebMaxWidth(child: child ?? const SizedBox.shrink()),
+              );
+            },
             home: const FirstLaunchGate(
                 child: _FaceDownHiddenNotesLock(
               child: _HomeRouter(),

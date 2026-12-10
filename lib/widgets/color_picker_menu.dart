@@ -53,7 +53,8 @@ class _ColorPickerMenuState extends State<ColorPickerMenu> {
 
     return OverlayEntry(
       builder: (context) => Positioned(
-        top: renderBox.localToGlobal(Offset.zero).dy + renderBox.size.height + 5,
+        top:
+            renderBox.localToGlobal(Offset.zero).dy + renderBox.size.height + 5,
         left: renderBox.localToGlobal(Offset.zero).dx,
         child: CompositedTransformFollower(
           link: _layerLink,
@@ -62,10 +63,11 @@ class _ColorPickerMenuState extends State<ColorPickerMenu> {
           child: Material(
             color: Colors.transparent,
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
               decoration: BoxDecoration(
-                color: Colors.black,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? Theme.of(context).colorScheme.surfaceContainerHighest
+                    : Colors.black,
                 borderRadius: BorderRadius.circular(25),
               ),
               child: Column(
@@ -124,9 +126,15 @@ class _ColorPickerMenuState extends State<ColorPickerMenu> {
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: Colors.black,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Theme.of(context).colorScheme.surfaceContainerHighest
+                : Colors.black,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 3),
+            border: Border.all(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? Theme.of(context).colorScheme.primary
+                    : Colors.white,
+                width: 3),
           ),
           child: Center(
             child: Container(
@@ -175,7 +183,11 @@ class _MenuItem extends StatelessWidget {
             gradient: gradient,
             shape: BoxShape.circle,
             border: Border.all(
-              color: isSelected ? Colors.white : Colors.transparent,
+              color: isSelected
+                  ? (Theme.of(context).brightness == Brightness.dark
+                      ? Theme.of(context).colorScheme.primary
+                      : Colors.white)
+                  : Colors.transparent,
               width: 3,
             ),
           ),

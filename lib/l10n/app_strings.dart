@@ -13,6 +13,44 @@ enum AppLanguage {
 }
 
 class AppStrings {
+  String get appearanceTitle => _ru ? 'Оформление' : 'Appearance';
+  String get appearanceHint =>
+      _ru ? 'Тема, стекло и предпросмотр' : 'Theme, glass and preview';
+  String get appearanceThemeTitle => _ru ? 'Тема' : 'Theme';
+  String get appearanceEffectsTitle => _ru ? 'Эффекты' : 'Effects';
+  String get appearanceThemeSystem => _ru ? 'Автоматически' : 'Automatic';
+  String get appearanceThemeLight => _ru ? 'Светлая' : 'Light';
+  String get appearanceThemeDark => _ru ? 'Тёмная' : 'Dark';
+  String get appearanceThemeSystemHint => _ru
+      ? 'Автоматически переключается вместе с системной темой.'
+      : 'Automatically follows the system theme.';
+  String get appearanceAuto => _ru ? 'Автоматически' : 'Automatic';
+  String get appearanceFrosted => _ru ? 'Матовое стекло' : 'Frosted glass';
+  String get appearanceSimple => _ru ? 'Упрощённое' : 'Simple';
+  String get appearanceDescription => _ru
+      ? 'Настройка сохраняется на этом устройстве. Упрощённое оформление отключает прозрачность и размытие.'
+      : 'Saved on this device. Simple appearance turns off transparency and blur.';
+  String get appearanceAutoHint => _ru
+      ? 'Доступные эффекты с учётом настроек доступности.'
+      : 'Available effects respecting accessibility settings.';
+  String get appearanceFrostedHint => _ru
+      ? 'Мягкое размытие без преломления.'
+      : 'Soft blur without refraction.';
+  String get appearanceSimpleHint => _ru
+      ? 'Плотные поверхности без эффектов фона.'
+      : 'Solid surfaces without backdrop effects.';
+  String get appearanceSaveFailed => _ru
+      ? 'Оформление изменено, но сохранить настройку не удалось.'
+      : 'Appearance changed, but the preference could not be saved.';
+  String get appearancePreview => _ru ? 'Предпросмотр' : 'Preview';
+  String get appearanceSample => _ru ? 'Идеи для путешествия' : 'Travel ideas';
+  String get appearanceSampleBody => _ru
+      ? 'Всё важное — в одной заметке.'
+      : 'Everything that matters, in one note.';
+  String get appearanceContrastHint => _ru
+      ? 'Включён высокий контраст: используются плотные поверхности.'
+      : 'High contrast is enabled: solid surfaces are used.';
+
   String get feedbackTitle => _ru ? 'Обратная связь' : 'Feedback';
   String get feedbackHint => _ru
       ? 'Отзывы, ошибки и сообщения о сбоях'

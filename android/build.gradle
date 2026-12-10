@@ -14,8 +14,18 @@ subprojects {
 }
 subprojects {
     plugins.withId("com.android.library") {
-        android.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
-        android.compileOptions.targetCompatibility = JavaVersion.VERSION_17
+        // Старые плагины собираются тем же SDK, что и приложение.
+        // minSdk и targetSdk библиотек не меняются, проверка AAR остаётся включённой.
+        androidComponents.finalizeDsl { library ->
+            def appCompileSdk = rootProject.project(":app").android.compileSdk
+            library.compileSdk = Math.max(library.compileSdk ?: 0, appCompileSdk)
+            library.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
+            library.compileOptions.targetCompatibility = JavaVersion.VERSION_17
+        }
+        // Java и Kotlin библиотек должны использовать одну JVM-цель.
+        tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile).configureEach {
+            compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        }
     }
 }
 

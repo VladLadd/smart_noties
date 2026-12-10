@@ -119,7 +119,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         radius: 0.85,
         colors: [
           Color.alphaBlend(
-              const Color(0xFF7561FF).withValues(alpha: dark ? 0.10 : 0.05),
+              (dark ? scheme.secondary : const Color(0xFF7561FF))
+                  .withValues(alpha: dark ? 0.10 : 0.05),
               Theme.of(context).scaffoldBackgroundColor),
           Theme.of(context).scaffoldBackgroundColor
         ],
@@ -159,8 +160,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                                               28),
                                                       boxShadow: [
                                                         BoxShadow(
-                                                            color: const Color(
-                                                                    0xFF7863FF)
+                                                            color: (dark
+                                                                    ? scheme
+                                                                        .secondary
+                                                                    : const Color(
+                                                                        0xFF7863FF))
                                                                 .withValues(
                                                                     alpha: dark
                                                                         ? 0.16
@@ -186,13 +190,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                                 HandwrittenWordmark(
                                                     progress: writing,
                                                     startColor: dark
-                                                        ? const Color(
-                                                            0xFFA8E7FF)
+                                                        ? scheme.primary
                                                         : const Color(
                                                             0xFF3099DE),
                                                     endColor: dark
-                                                        ? const Color(
-                                                            0xFFB58AFF)
+                                                        ? scheme.secondary
                                                         : const Color(
                                                             0xFF8752E8)),
                                               ]),
