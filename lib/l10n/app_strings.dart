@@ -331,6 +331,13 @@ class AppStrings {
       ? 'Изменения не сохранены. Закрыть редактор?'
       : 'Your changes are not saved. Close the editor?';
   String get wishlistCover => _ru ? 'Обложка списка' : 'Wishlist cover';
+  String get giftPhotoFile => _ru ? 'Выбрать файл' : 'Choose file';
+  String get giftPhotoLink => _ru ? 'По ссылке' : 'From a link';
+  String get giftPhotoURL => _ru ? 'Ссылка на изображение' : 'Image URL';
+  String get giftPhotoLoad => _ru ? 'Загрузить фото' : 'Load photo';
+  String get giftPhotoURLHint => _ru
+      ? 'Прямая ссылка на JPEG или PNG до 10 МБ, WebP до 2 МБ. Картинка будет сохранена как вложение.'
+      : 'Direct link to a JPEG or PNG up to 10 MB, or WebP up to 2 MB. The image will be saved as an attachment.';
   String get giftPhoto => _ru ? 'Фото подарка' : 'Gift photo';
   String get viewStore => _ru ? 'Открыть в магазине' : 'View in store';
   String get protectWishlist => _ru ? 'Защита паролем' : 'Password protection';
@@ -712,6 +719,18 @@ class AppStrings {
       'wishlist_invalid':
           _ru ? 'Проверьте поля вишлиста.' : 'Check the wishlist fields.',
       'wishlist_invalid_url': wishlistInvalidURL,
+      'wishlist_image_failed': _ru
+          ? 'Не удалось загрузить фото. Проверьте ссылку или выберите файл.'
+          : 'Could not load the photo. Check the URL or choose a file.',
+      'wishlist_image_webp_too_large': _ru
+          ? 'Фото WebP должно быть не больше 2 МБ. Выберите JPEG или PNG для большего фото.'
+          : 'WebP photos must be no larger than 2 MB. Use JPEG or PNG for larger photos.',
+      'wishlist_image_invalid': _ru
+          ? 'По ссылке должно быть изображение JPEG, PNG или WebP.'
+          : 'The URL must point to a JPEG, PNG or WebP image.',
+      'wishlist_image_too_large': _ru
+          ? 'Фото должно быть не больше 10 МБ.'
+          : 'The photo must be no larger than 10 MB.',
       'wishlist_sharing_not_configured': _ru
           ? 'Публикация ссылок ещё не настроена на сервере. Обратитесь к администратору.'
           : 'Link sharing is not configured on the server yet. Contact the administrator.',

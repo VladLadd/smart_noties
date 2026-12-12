@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -190,7 +191,14 @@ class _NoteViewScreenState extends State<NoteViewScreen> {
                         : null,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
+                        minHeight: _drawing.hasContent &&
+                                _drawing.canvasAspectRatio.isFinite &&
+                                _drawing.canvasAspectRatio > 0
+                            ? math.max(
+                                constraints.maxHeight,
+                                constraints.maxWidth /
+                                    _drawing.canvasAspectRatio)
+                            : constraints.maxHeight,
                       ),
                       child: Stack(
                         children: [

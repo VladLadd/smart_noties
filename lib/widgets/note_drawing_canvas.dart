@@ -81,10 +81,12 @@ class _NoteDrawingCanvasState extends State<NoteDrawingCanvas> {
   }
 
   void _handleStart(Offset localPosition, Size size) {
-    final point = _normalize(localPosition, size);
-    if (point == null) return;
+    if (size.width <= 0 || size.height <= 0) return;
     _drawingGestureActive = true;
     widget.onChangeStart?.call();
+    _extendCanvas(size);
+    final point = _normalize(localPosition, size);
+    if (point == null) return;
 
     if (widget.tool == DrawingTool.eraser) {
       _eraseAt(point);
@@ -99,7 +101,6 @@ class _NoteDrawingCanvasState extends State<NoteDrawingCanvas> {
     );
     _emit(
       _liveDrawing.copyWith(
-        canvasAspectRatio: _aspectRatio(size),
         strokes: [..._liveDrawing.strokes, stroke],
       ),
     );
@@ -122,7 +123,6 @@ class _NoteDrawingCanvasState extends State<NoteDrawingCanvas> {
     strokes[strokes.length - 1] = last.addPoint(point);
     _emit(
       _liveDrawing.copyWith(
-        canvasAspectRatio: _aspectRatio(size),
         strokes: strokes,
       ),
     );
@@ -160,18 +160,40 @@ class _NoteDrawingCanvasState extends State<NoteDrawingCanvas> {
   DrawingPoint? _normalize(Offset offset, Size size) {
     if (size.width <= 0 || size.height <= 0) return null;
     final x = (offset.dx / size.width).clamp(0.0, 1.0);
-    final y = (offset.dy / size.height).clamp(0.0, 1.0);
+    final y = (offset.dy / _referenceHeight(size)).clamp(0.0, 1.0);
     return DrawingPoint(x: x, y: y);
   }
 
-  double _aspectRatio(Size size) {
-    if (size.height <= 0) return 1;
-    return size.width / size.height;
+  double _referenceHeight(Size size) =>
+      size.width / _validAspectRatio(_liveDrawing);
+
+  // Высота текущего viewport не задаёт масштаб уже сохранённых штрихов.
+  // При расширении холста переносим нормализованные точки без сдвига на экране.
+  void _extendCanvas(Size size) {
+    final oldHeight = _referenceHeight(size);
+    if (_liveDrawing.hasContent && size.height <= oldHeight) return;
+    final scale = oldHeight / size.height;
+    _liveDrawing = _liveDrawing.copyWith(
+      canvasAspectRatio: size.width / size.height,
+      strokes: _liveDrawing.strokes
+          .map((stroke) => DrawingStroke(
+                tool: stroke.tool,
+                color: stroke.color,
+                width: stroke.width,
+                points: stroke.points
+                    .map((point) => DrawingPoint(
+                          x: point.x,
+                          y: point.y * scale,
+                        ))
+                    .toList(),
+              ))
+          .toList(),
+    );
   }
 
   double _distance(DrawingPoint a, DrawingPoint b) {
     final dx = a.x - b.x;
-    final dy = a.y - b.y;
+    final dy = (a.y - b.y) / _validAspectRatio(_liveDrawing);
     return math.sqrt(dx * dx + dy * dy);
   }
 }
@@ -207,11 +229,18 @@ class _NoteDrawingPainter extends CustomPainter {
   }
 
   Offset _denormalize(DrawingPoint point, Size size) {
-    return Offset(point.x * size.width, point.y * size.height);
+    return Offset(point.x * size.width,
+        point.y * size.width / _validAspectRatio(drawing));
   }
 
   @override
   bool shouldRepaint(covariant _NoteDrawingPainter oldDelegate) {
     return oldDelegate.drawing != drawing;
   }
+}
+
+// Старые заметки с некорректным aspect ratio не должны ломать отрисовку.
+double _validAspectRatio(NoteDrawing drawing) {
+  final ratio = drawing.canvasAspectRatio;
+  return ratio.isFinite && ratio > 0 ? ratio : 1;
 }
